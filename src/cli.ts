@@ -11,19 +11,28 @@ const usage = `video-digest
   query "<SELECT ...>"
   show <id>`;
 
-const { positionals, values } = parseArgs({
-  allowPositionals: true,
-  options: {
-    study: { type: "string" },
-    force: { type: "boolean", default: false },
-    "no-gemini": { type: "boolean", default: false },
-    "analyse-local": { type: "boolean", default: false },
-    count: { type: "string", default: "10" },
-    sort: { type: "string", default: "recent" },
-    digest: { type: "boolean", default: false },
-    "max-age-days": { type: "string", default: "365" },
-  },
-});
+// A misspelled flag gets the usage, not a stack trace.
+const parsed = (() => {
+  try {
+    return parseArgs({
+      allowPositionals: true,
+      options: {
+        study: { type: "string" },
+        force: { type: "boolean", default: false },
+        "no-gemini": { type: "boolean", default: false },
+        "analyse-local": { type: "boolean", default: false },
+        count: { type: "string", default: "10" },
+        sort: { type: "string", default: "recent" },
+        digest: { type: "boolean", default: false },
+        "max-age-days": { type: "string", default: "365" },
+      },
+    });
+  } catch (e) {
+    console.error(`${(e as Error).message}\n\n${usage}`);
+    process.exit(1);
+  }
+})();
+const { positionals, values } = parsed;
 
 const [command, ...args] = positionals;
 const opts = { study: values.study, force: values.force, skipGemini: values["no-gemini"], analyseLocal: values["analyse-local"] };

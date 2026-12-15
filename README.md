@@ -78,7 +78,7 @@ From the shell:
 
 ```
 npm run digest -- digest <url|file>... [--study name] [--force] [--no-gemini] [--analyse-local]
-npm run digest -- sample <profile-url> [--count 10] [--sort recent|views] [--digest]
+npm run digest -- sample <profile-url> [--count 10] [--sort recent|views] [--max-age-days 365] [--digest] [--study name]
 npm run digest -- query "select format, count(*), avg(views) from videos group by format"
 npm run digest -- show <id>
 ```
@@ -90,7 +90,7 @@ To try it on the included clip with no key: `npm run digest -- digest examples/l
 - The tool has digested 627 videos on my own machine since October 2026 (415 TikTok, 148 YouTube, 64 Instagram), 107 of them with the full Gemini analysis.
 - The local steps (frames, transcript, measures and on-screen text) take about 3.6 seconds for the 10 second example clip on an Apple silicon Mac. With Gemini, a short video takes about a minute, most of it upload and processing.
 - The visual change measure was tuned by eye against ten Shorts and TikToks, and its rules are pinned by synthetic tests (a still shot finds nothing, a slide counts as an overlay, someone walking through the shot is not an edit). It reports a change up to 0.2 seconds before it happens, because its window starts on the frame before the jump.
-- It has a known weak spot, which the example clip shows: the hard cut from the close-up to the wide shot at about 5.5 seconds is recorded as an overlay, not a cut. The close-up is full of moving smoke, so most of the frame is never steady before the jump, and the measure only counts cells that were. ffmpeg's own scene detection misses that cut as well. A cut out of a busy, moving shot can be undercounted, and Gemini's labels are the check on it.
+- It has a known weak spot, which the example clip shows: the hard cut from the close-up to the wide shot at 5.5 seconds is logged as an overlay at 5.3, not a cut. The close-up is full of moving smoke, so most of the frame is never steady before the jump, and the measure only counts cells that were. ffmpeg's scene detection does catch that cut (`cut_times_s` in the record), but the record's `cuts` column takes the visual measure's count, so it shows 0. A cut out of a busy, moving shot can be undercounted this way, and the two detectors disagreeing is the sign to look at the frames.
 
 ## Tests
 

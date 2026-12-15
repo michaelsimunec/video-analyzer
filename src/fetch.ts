@@ -41,7 +41,8 @@ async function fetchUrl(url: string): Promise<Source> {
     ]);
     // Some sources ignore the merge format; repackage whatever landed as mp4.
     if (!existsSync(videoPath)) {
-      const landed = readdirSync(dir).find((f) => f.startsWith("video."));
+      // Skip a leftover partial file from a run that crashed.
+      const landed = readdirSync(dir).find((f) => f.startsWith("video.") && !/\.part(ial)?\b/.test(f));
       if (!landed) throw new Error(`yt-dlp downloaded nothing for ${url}`);
       await convertTo(join(dir, landed), videoPath, ["-c", "copy"]);
     }

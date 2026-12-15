@@ -162,7 +162,8 @@ export async function digest(input: string, opts: DigestOptions = {}): Promise<D
 
 /**
  * Digests a batch two at a time, which keeps Whisper and Gemini's rate limits comfortable.
- * Repeated inputs are digested once, so two workers never write into the same video folder.
+ * Repeated inputs are digested once, so two workers do not write into the same video folder
+ * (two different links to one video can still collide; send one link per video).
  */
 export async function digestMany(inputs: string[], opts: DigestOptions = {}, concurrency = 2): Promise<DigestSummary[]> {
   const unique = [...new Set(inputs)];
