@@ -76,6 +76,12 @@ describe("digest, end to end", { skip: !hasFfmpeg && "ffmpeg not installed" }, (
     assert.equal(fake.uploads, 0);
   });
 
+  it("keeps the stored analysis when a redo skips the model", async () => {
+    const r = await digest(clip, { force: true, skipGemini: true });
+    assert.equal(r.analysed, "yes");
+    assert.equal(JSON.parse(String(db.get(r.id!)!.analysis)).summary, "Two flat shots.");
+  });
+
   it("refuses anything but a read in the query tool", () => {
     assert.throws(() => db.query("delete from videos"), /Only SELECT/);
     // The read-only connection stops writes even when they hide behind a SELECT check.

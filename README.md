@@ -4,13 +4,13 @@ An MCP server and command line tool that watches short social videos and records
 
 ![Contact sheet made by video-digest from a 10 second launch clip](examples/launch-sheet.jpg)
 
-*The contact sheet for `examples/launch.mp4` (NASA footage, public domain): the hook frames, then one frame on an interval.*
+*The contact sheet for `examples/launch.mp4`: four frames from the hook, then the frame just after the cut to the wide shot. The footage and the launch audio are NASA's (public domain, NASA image and video library, KSC-20260213-MH-AJN01).*
 
 ## Why it exists
 
 This was built to support research on which short video formats work in a niche. When done manually, that means watching dozens of videos and writing notes that cannot be counted or compared later. Asking a model to "watch this video" on its own was not reliable either, since it would guess at timings and miss edits.
 
-Because of this, the tool measures everything it can from the file itself (cuts, overlays, text, silence, loudness, faces) and only then asks the model to label the video, with the measured timeline given to it as the record to label against. Every result then goes into one table that can be queried with plain SQL.
+Because of this, the tool measures everything it can from the file itself (cuts, overlays, text, silence, loudness, faces) and only then asks the model to label the video, with the measured timeline given to it as the record to label against. From there, every result goes into one table that can be queried with plain SQL.
 
 ## How it works
 
@@ -53,7 +53,12 @@ brew install ffmpeg yt-dlp whisper-cpp
 npm ci
 ```
 
-Download a Whisper model into `models/` (the default is `ggml-large-v3-turbo-q5_0.bin` from the whisper.cpp models on Hugging Face), or point `WHISPER_MODEL` at one you already have.
+Download a Whisper model into `models/` (about 570 MB), or point `WHISPER_MODEL` at one you already have:
+
+```
+mkdir -p models
+curl -L -o models/ggml-large-v3-turbo-q5_0.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+```
 
 Copy `.env.example` to `.env` and add a Gemini API key. Without a key, everything except the analysis still runs (the Whisper model is still needed for videos with sound).
 
@@ -83,7 +88,7 @@ npm run digest -- query "select format, count(*), avg(views) from videos group b
 npm run digest -- show <id>
 ```
 
-To try it on the included clip with no key: `npm run digest -- digest examples/launch.mp4`. It writes a record like `examples/launch-record.json` (that one was made with the vision helper built).
+To try it on the included clip with no Gemini key (the Whisper model is needed, since the clip has sound): `npm run digest -- digest examples/launch.mp4`. It writes a record like `examples/launch-record.json` (that one was made with the vision helper built).
 
 ## What I measured
 
@@ -99,13 +104,14 @@ npm test
 npm run typecheck
 ```
 
-38 tests, using Node's built-in test runner. They cover the pure logic, Gemini's retries and fallback with a fake client (no key, no network), and one full run on a video that `ffmpeg` generates during the test (skipped if `ffmpeg` is missing).
+41 tests, using Node's built-in test runner. They cover the pure logic, Gemini's retries and fallback with a fake client (no key, no network), a full run on a video that `ffmpeg` generates during the test (skipped if `ffmpeg` is missing), and the MCP server itself, started over stdio the way a client would.
 
 ## Notes
 
 - Local files are never sent to Gemini unless `analyse_local` (or `--analyse-local`) is set.
 - Gemini's free tier may use what it is sent to improve Google's products, so only public videos should go to it on that tier.
 - The upload on Gemini's side is deleted after each analysis, whether it worked or not.
+- YouTube sometimes refuses downloads with a "confirm you're not a bot" check, depending on the network; the digest then fails for that video with yt-dlp's message, and the rest of the batch carries on.
 - Cookies, when given, are only ever sent to Instagram links. Instagram's terms do not allow automated collection, so keep any use to small research volumes.
 - The query tool opens the database read-only, so an agent can explore the data but cannot change it.
 

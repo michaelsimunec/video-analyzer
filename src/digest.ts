@@ -107,9 +107,10 @@ export async function digest(input: string, opts: DigestOptions = {}): Promise<D
       sound: src.info ? soundOf(src.info) : { name: null, original: null },
     });
 
-    // Reaching here means there is no analysis to keep (or force is set), so ask Gemini when allowed.
-    let analysis: Analysis | null = null;
-    let model: string | null = null;
+    // A redo (force) keeps the stored analysis unless Gemini answers with a new one, so a run with
+    // the model skipped, or a failed call, never wipes out an analysis already paid for.
+    let analysis: Analysis | null = existing?.analysis ? (JSON.parse(String(existing.analysis)) as Analysis) : null;
+    let model: string | null = analysis ? ((existing?.model as string | null) ?? null) : null;
     let error: string | null = null;
     if (wantGemini) {
       log(`${id}: Gemini`);
