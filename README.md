@@ -1,0 +1,114 @@
+# video-digest
+
+An MCP server and command line tool that watches short social videos and records what happens in each one: the hook, the cuts, the text on screen, the pacing, the transcript, and a structured analysis from Gemini. Every video becomes one row in a local SQLite file, so an agent (or a person) can compare formats with data instead of guesses.
+
+![Contact sheet made by video-digest from a 10 second launch clip](examples/launch-sheet.jpg)
+
+*The contact sheet for `examples/launch.mp4` (NASA footage, public domain): the hook frames, then one frame on an interval.*
+
+## Why it exists
+
+This was built to support research on which short video formats work in a niche. When done manually, that means watching dozens of videos and writing notes that cannot be counted or compared later. Asking a model to "watch this video" on its own was not reliable either, since it would guess at timings and miss edits.
+
+Because of this, the tool measures everything it can from the file itself (cuts, overlays, text, silence, loudness, faces) and only then asks the model to label the video, with the measured timeline given to it as the record to label against. From there, every result goes into one table that can be queried with plain SQL.
+
+## How it works
+
+For each video link or file:
+
+1. Fetch. `yt-dlp` downloads the video at up to 720p with its views, likes, comments, caption and date (YouTube, Shorts, TikTok, X, and Instagram Reels when a cookies file is given). Local files are copied in and named by a hash of their bytes.
+2. Frames. `ffmpeg` finds scene cuts and saves frames from the hook (0 to 3 seconds), just after each cut, and on an interval, plus one contact sheet image.
+3. Transcript. `whisper.cpp` transcribes the audio locally.
+4. Measures. A small greyscale stream of the video is read as a grid to find cuts, overlays and text popping in (`src/logic/visual.ts`), which catches the edits that full frame cut detection misses. `ffmpeg` also gives silences, loudness and first frame brightness. On a Mac, an optional helper (`vision/`) reads on-screen text and faces with Apple's Vision framework, which gives caption timing, text in the app's button area, face time and punch-ins.
+5. Analysis. Gemini watches the video and fills in a fixed JSON schema (`src/logic/analysis.ts`): hook, layout, format, structure, proof, call to action, editing, audio and more. It is given the measured timeline and told to label against it, and any time it returns is kept inside the video's length.
+6. Store. Everything goes into `data/videos.db` and `data/videos/<id>/record.json`.
+
+The code is split so that everything that decides something is a pure function in `src/logic/` (no files, no network), and the steps that call `ffmpeg`, Whisper, Gemini or SQLite are thin wrappers around them in `src/`. That is what makes most of it testable without any of those tools installed.
+
+```
+src/
+  mcp.ts         MCP server (stdio): video_digest, video_sample_creator, video_query, video_get
+  cli.ts         the same pipeline from the shell
+  digest.ts      the pipeline for one video
+  fetch.ts       yt-dlp download and profile listing
+  frames.ts      ffprobe, scene cuts, frames and the contact sheet
+  transcribe.ts  whisper.cpp
+  measure.ts     raw readings for the measures, and the optional vision helper
+  gemini.ts      upload, retries, fallback model, clean up
+  db.ts          SQLite store (node:sqlite), read-only query connection
+  config.ts      settings and shared helpers
+  logic/         pure functions: frame picking, metadata, transcript, measures,
+                 visual changes, on-screen text and faces, the analysis schema, the record
+vision/          optional macOS helper (Swift, Apple Vision)
+test/            node:test suites
+examples/        a sample clip, its contact sheet and its record
+```
+
+## Setup
+
+Requirements: Node 22.18 or newer, `ffmpeg`, `yt-dlp` and `whisper-cpp`. On a Mac:
+
+```
+brew install ffmpeg yt-dlp whisper-cpp
+npm ci
+```
+
+Download a Whisper model into `models/` (the default is `ggml-large-v3-turbo-q5_0.bin` from the whisper.cpp models on Hugging Face), or point `WHISPER_MODEL` at one you already have.
+
+Copy `.env.example` to `.env` and add a Gemini API key. Without a key, everything except the analysis still runs.
+
+Optional, on a Mac: `sh vision/build.sh` builds the text and face helper (needs the Xcode command line tools). Without it, the vision measures are left empty.
+
+## Use it
+
+As an MCP server, for example in Claude Code:
+
+```
+claude mcp add video-digest -- node --no-warnings /path/to/video-digest/src/mcp.ts
+```
+
+The tools:
+
+- `video_digest` one to 25 links or file paths, with an optional `study` label to group a batch
+- `video_sample_creator` a creator's recent or top videos from a profile link, and optionally digests them
+- `video_query` read-only SQL over everything digested so far
+- `video_get` one full record
+
+From the shell:
+
+```
+npm run digest -- digest <url|file>... [--study name] [--force] [--no-gemini] [--analyse-local]
+npm run digest -- sample <profile-url> [--count 10] [--sort recent|views] [--digest]
+npm run digest -- query "select format, count(*), avg(views) from videos group by format"
+npm run digest -- show <id>
+```
+
+To try it on the included clip with no key: `npm run digest -- digest examples/launch.mp4`. It writes a record like `examples/launch-record.json` (that one was made with the vision helper built).
+
+## What I measured
+
+- The tool has digested 627 videos on my own machine since October 2026 (415 TikTok, 148 YouTube, 64 Instagram), 107 of them with the full Gemini analysis.
+- The local steps (frames, transcript, measures and on-screen text) take about 3.6 seconds for the 10 second example clip on an Apple silicon Mac. With Gemini, a short video takes about a minute, most of it upload and processing.
+- The visual change measure was tuned by eye against ten Shorts and TikToks, and its rules are pinned by synthetic tests (a still shot finds nothing, a slide counts as an overlay, someone walking through the shot is not an edit). It reports a change up to 0.2 seconds before it happens, because its window starts on the frame before the jump.
+- It has a known weak spot, which the example clip shows: the hard cut from the close-up to the wide shot at about 5.5 seconds is recorded as an overlay, not a cut. The close-up is full of moving smoke, so most of the frame is never steady before the jump, and the measure only counts cells that were. ffmpeg's own scene detection misses that cut as well. A cut out of a busy, moving shot can be undercounted, and Gemini's labels are the check on it.
+
+## Tests
+
+```
+npm test
+npm run typecheck
+```
+
+37 tests, using Node's built-in test runner. They cover the pure logic, Gemini's retries and fallback with a fake client (no key, no network), and one full run on a video that `ffmpeg` generates during the test (skipped if `ffmpeg` is missing).
+
+## Notes
+
+- Local files are never sent to Gemini unless `analyse_local` (or `--analyse-local`) is set.
+- Gemini's free tier may use what it is sent to improve Google's products, so only public videos should go to it on that tier.
+- The upload on Gemini's side is deleted after each analysis, whether it worked or not.
+- Cookies, when given, are only ever sent to Instagram links. Instagram's terms do not allow automated collection, so keep any use to small research volumes.
+- The query tool opens the database read-only, so an agent can explore the data but cannot change it.
+
+## Licence
+
+MIT

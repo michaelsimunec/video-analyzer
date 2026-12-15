@@ -1,0 +1,164 @@
+{
+  "id": "local_2ea4d69b72de",
+  "platform": "local",
+  "url": null,
+  "creator": null,
+  "creator_handle": null,
+  "title": "launch.mp4",
+  "caption": null,
+  "upload_date": null,
+  "duration_s": 10,
+  "views": null,
+  "likes": null,
+  "comments": null,
+  "shares": null,
+  "followers": null,
+  "posted_at": null,
+  "duration_bucket": "under_15s",
+  "width": 600,
+  "height": 974,
+  "aspect": "vertical",
+  "cuts": 0,
+  "cuts_per_min": 0,
+  "overlays": 2,
+  "text_pops": 1,
+  "visual_changes_per_min": 18,
+  "longest_static_s": 4.7,
+  "first_change_s": 2.7,
+  "hook_spoken": "Go Falcon, Go Dragon, and Godspeed Crew 12.",
+  "transcript": "Go Falcon, Go Dragon, and Godspeed Crew 12.",
+  "words_per_min": 48,
+  "first_word_s": 0,
+  "dead_air_s": 0,
+  "loudness_lufs": -14.2,
+  "sound_name": null,
+  "sound_original": null,
+  "face_share": 0,
+  "punch_ins": 0,
+  "text_words_per_s": 0.2,
+  "safe_zone_share": 1,
+  "layout": null,
+  "hook_type": null,
+  "cta_type": null,
+  "target_viewer": null,
+  "format": null,
+  "production_style": null,
+  "emotion": null,
+  "measures": {
+    "schema_version": 4,
+    "duration_bucket": "under_15s",
+    "visual": {
+      "cuts": 0,
+      "overlays": 2,
+      "text_pops": 1,
+      "per_min": 18,
+      "longest_static_s": 4.7,
+      "first_change_s": 2.7,
+      "events": "t2.7 o4.7 o5.3"
+    },
+    "audio": {
+      "has_audio": true,
+      "first_word_s": 0,
+      "dead_air_s": 0,
+      "longest_silence_s": 0,
+      "silence_share": 0,
+      "loudness_lufs": -14.2,
+      "words_per_min": 48,
+      "speaking_rate_sd": null
+    },
+    "first_frame": {
+      "brightness": 119,
+      "dark": false
+    },
+    "hook_word_count": 8,
+    "vision": {
+      "frames": 20,
+      "text": {
+        "first_text_s": 0,
+        "first_frame_text": "SPACEX LAUNCH",
+        "lines": [
+          {
+            "text": "SPACEX LAUNCH",
+            "start": 0,
+            "end": 10,
+            "kind": "overlay",
+            "y": 0.87,
+            "h": 0.063
+          }
+        ],
+        "captions": false,
+        "caption_y": null,
+        "words_per_s": 0.2,
+        "screen_text_share": 0,
+        "safe_zone_hits": 1,
+        "safe_zone_share": 1,
+        "safe_zone_examples": [
+          "SPACEX LAUNCH"
+        ]
+      },
+      "faces": {
+        "share": 0,
+        "first_face_s": null,
+        "max_count": 0,
+        "median_size": null,
+        "median_center": null,
+        "facing_camera_share": null,
+        "punch_ins": 0
+      }
+    },
+    "sound": {
+      "name": null,
+      "original": null
+    },
+    "engagement": {
+      "likes_per_view": null,
+      "comments_per_view": null,
+      "followers": null
+    }
+  },
+  "analysis": null,
+  "model": null,
+  "analysed": "private",
+  "error": null,
+  "schema_version": 4,
+  "sheet": "launch-sheet.jpg",
+  "dir": ".",
+  "digested_at": "2026-12-15T18:46:45.159Z",
+  "transcript_segments": [
+    {
+      "startS": 0,
+      "endS": 4.1,
+      "text": "Go Falcon, Go Dragon, and Godspeed Crew 12."
+    }
+  ],
+  "cut_times_s": [
+    5.5
+  ],
+  "frames": [
+    {
+      "file": "frames/f_000.jpg",
+      "atS": 0.2,
+      "reason": "hook"
+    },
+    {
+      "file": "frames/f_001.jpg",
+      "atS": 1,
+      "reason": "hook"
+    },
+    {
+      "file": "frames/f_002.jpg",
+      "atS": 2,
+      "reason": "hook"
+    },
+    {
+      "file": "frames/f_003.jpg",
+      "atS": 3,
+      "reason": "hook"
+    },
+    {
+      "file": "frames/f_004.jpg",
+      "atS": 5.65,
+      "reason": "cut"
+    }
+  ]
+}
