@@ -37,13 +37,13 @@
   "punch_ins": 0,
   "text_words_per_s": 0.2,
   "safe_zone_share": 1,
-  "layout": null,
-  "hook_type": null,
-  "cta_type": null,
-  "target_viewer": null,
-  "format": null,
-  "production_style": null,
-  "emotion": null,
+  "layout": "b_roll_voiceover",
+  "hook_type": "other",
+  "cta_type": "none",
+  "target_viewer": "general_audience",
+  "format": "other",
+  "production_style": "polished",
+  "emotion": "inspiration",
   "measures": {
     "schema_version": 4,
     "duration_bucket": "under_15s",
@@ -116,14 +116,169 @@
       "followers": null
     }
   },
-  "analysis": null,
-  "model": null,
-  "analysed": "private",
+  "analysis": {
+    "summary": "A SpaceX Falcon rocket carrying Crew-12 ignites and lifts off from the launch pad at night. The camera cuts from a close-up of the flaming rocket engines clearing the tower to a wide shot tracking its climb into the sky.",
+    "topic": "SpaceX Crew-12 rocket launch",
+    "angle": "Dramatic nighttime view of a SpaceX Falcon launch with launch control audio",
+    "format": "other",
+    "production_style": "polished",
+    "target_viewer": "general_audience",
+    "offer_type": "none",
+    "hook": {
+      "spoken": "Go Falcon, Go Dragon, and Godspeed Crew 12.",
+      "on_screen_text": "NASA \u2022 CREW-12 \u2022 13 FEBRUARY 2026 SPACEX LAUNCH",
+      "visual": "Close-up of a SpaceX rocket igniting and lifting off from the tower at night amid heavy plumes of fire and smoke.",
+      "first_frame": "Night view of the SpaceX Falcon rocket on the launch pad engulfed in ignition fire with a lower-third text overlay.",
+      "first_frame_has_text": true,
+      "type": "other",
+      "time_to_point_s": 0,
+      "layers_agree": true,
+      "uses_name_or_number": true
+    },
+    "layout": {
+      "primary": "b_roll_voiceover",
+      "secondary": [],
+      "setting": "Rocket launch pad at night",
+      "lighting": "mixed"
+    },
+    "people": {
+      "on_screen": false,
+      "count": 0,
+      "first_face_s": -1,
+      "face_share_pct": 0,
+      "eye_contact_pct": 0,
+      "talent": "none"
+    },
+    "captions": {
+      "burned_in": false,
+      "style": "",
+      "word_by_word": false
+    },
+    "on_screen_text": [
+      "NASA \u2022 CREW-12 \u2022 13 FEBRUARY 2026",
+      "SPACEX LAUNCH"
+    ],
+    "on_screen_title": "NASA \u2022 CREW-12 \u2022 13 FEBRUARY 2026 SPACEX LAUNCH",
+    "structure": [
+      {
+        "start_s": 0,
+        "label": "hook",
+        "description": "Close-up perspective of the rocket lifting off past the tower amidst ignition flames and launch callout audio."
+      },
+      {
+        "start_s": 5.3,
+        "label": "result",
+        "description": "Cut to a wide tracking view of the rocket climbing into the night sky with a blazing engine plume."
+      }
+    ],
+    "story": {
+      "shape": "other",
+      "foreshadow": "",
+      "rehooks": [],
+      "payoff_at_s": 5.3,
+      "ends_on_peak": true,
+      "loop_ending": false
+    },
+    "shows": [
+      "SpaceX Falcon rocket",
+      "Launch tower and pad"
+    ],
+    "b_roll": [
+      "rocket launch footage"
+    ],
+    "proof": {
+      "type": "live_demo",
+      "specificity": "specific",
+      "description": "Broadcast footage of the live launch with official mission audio."
+    },
+    "triggers": {
+      "share": "Space enthusiasts and fans of rocket launches sharing spectacular footage.",
+      "save": "",
+      "comment": "Viewers reacting to the launch spectacle or discussing the Crew-12 mission.",
+      "follow": ""
+    },
+    "cta": {
+      "present": false,
+      "type": "none",
+      "text": "",
+      "keyword": "",
+      "at_s": -1,
+      "count": 0,
+      "before_payoff": false
+    },
+    "audio": {
+      "music": "none",
+      "sound_effects": false,
+      "voice": "voiceover",
+      "voice_energy": "medium"
+    },
+    "emotion": {
+      "primary": "inspiration",
+      "secondary": "curiosity"
+    },
+    "editing": {
+      "pace": "medium",
+      "effects": "Cut transition from close launch pad camera to distant tracking camera.",
+      "punch_ins": false
+    },
+    "originality": {
+      "kind": "repost",
+      "watermark": "",
+      "ai_visuals": false,
+      "ai_voice": false
+    },
+    "packaging": {
+      "search_keyword": "SpaceX launch",
+      "keyword_everywhere": false,
+      "safe_zone_risk": false
+    },
+    "clip": {
+      "is_clip": true,
+      "source_kind": "livestream",
+      "frame_layout": "other",
+      "background_fill": "none",
+      "source_share_pct": 100,
+      "title_box": {
+        "present": true,
+        "text": "NASA \u2022 CREW-12 \u2022 13 FEBRUARY 2026 SPACEX LAUNCH",
+        "style": "White bold and semi-bold sans-serif text overlay in lower screen area",
+        "position": "lower"
+      },
+      "captions": {
+        "position": "none",
+        "words_per_card": "none",
+        "highlight": "",
+        "animation": "none",
+        "emoji": false
+      },
+      "speaker_labels": false,
+      "source_credit": "NASA",
+      "clipper_branding": "",
+      "internal_jumps": 1,
+      "opens_with": "cold_open_mid_moment",
+      "ends_with": "other",
+      "added_elements": [
+        "lower third text graphic"
+      ],
+      "moment_type": "skill_or_highlight"
+    },
+    "notable_techniques": [
+      "Immediate visual spectacle in the first second captures attention without a spoken creator intro",
+      "Clean lower third provides key context (mission, date, organization) without obstructing the rocket plume"
+    ],
+    "weaknesses": [
+      "Ends abruptly mid-ascent after 10 seconds",
+      "Lacks speech captions for the launch control communications"
+    ],
+    "uncertain": []
+  },
+  "model": "gemini-3.8-flash",
+  "analysed": "yes",
   "error": null,
   "schema_version": 4,
   "sheet": "launch-sheet.jpg",
   "dir": ".",
-  "digested_at": "2026-12-15T18:46:45.159Z",
+  "digested_at": "2026-12-15T19:56:00.353Z",
   "transcript_segments": [
     {
       "startS": 0,
