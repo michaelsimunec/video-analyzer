@@ -41,8 +41,9 @@ async function fetchUrl(url: string): Promise<Source> {
     ]);
     // Some sources ignore the merge format; repackage whatever landed as mp4.
     if (!existsSync(videoPath)) {
-      // Skip a leftover partial file from a run that crashed.
-      const landed = readdirSync(dir).find((f) => f.startsWith("video.") && !/\.part(ial)?\b/.test(f));
+      // Only a finished single file counts: "video.webm", not a format fragment ("video.f137.mp4")
+      // or a leftover from a crashed run ("video.mp4.part", "video.partial.mp4").
+      const landed = readdirSync(dir).find((f) => /^video\.[a-z0-9]+$/i.test(f) && !/\.(part|ytdl)$/i.test(f));
       if (!landed) throw new Error(`yt-dlp downloaded nothing for ${url}`);
       await convertTo(join(dir, landed), videoPath, ["-c", "copy"]);
     }

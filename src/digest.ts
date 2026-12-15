@@ -108,7 +108,8 @@ export async function digest(input: string, opts: DigestOptions = {}): Promise<D
     });
 
     // A redo (force) keeps the stored analysis unless Gemini answers with a new one, so a run with
-    // the model skipped, or a failed call, never wipes out an analysis already paid for.
+    // the model skipped, or a failed call, never wipes out an analysis already paid for. The kept
+    // analysis was made against the earlier measures; a failed call is noted in the record's error.
     let analysis: Analysis | null = existing?.analysis ? (JSON.parse(String(existing.analysis)) as Analysis) : null;
     let model: string | null = analysis ? ((existing?.model as string | null) ?? null) : null;
     let error: string | null = null;
