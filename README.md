@@ -84,7 +84,7 @@ The code is split so that everything that decides something is a pure function i
 
 ```
 src/
-  mcp.ts         MCP server (stdio): video_analyze, video_sample_creator, video_query, video_get
+  mcp.ts         the MCP server (stdio) and its four tools
   cli.ts         the same pipeline from the shell
   digest.ts      the pipeline for one video
   fetch.ts       yt-dlp download and profile listing
