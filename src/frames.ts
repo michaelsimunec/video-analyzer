@@ -49,17 +49,18 @@ export async function extractFrames(videoPath: string, dir: string): Promise<Fra
     if (existsSync(file)) frames.push({ file, ...m });
   }
 
-  // One contact sheet, six frames a row, so a reader (or an agent) takes in the whole video at once.
+  // One contact sheet, up to six frames a row, so a reader (or an agent) takes in the whole video at once.
+  // A short video gets one row only as wide as its frames; a dark border keeps any unused slot quiet.
   let sheet: string | null = null;
   if (frames.length > 0) {
-    const cols = 6;
+    const cols = Math.min(6, frames.length);
     const rows = Math.ceil(frames.length / cols);
     const out = join(dir, "sheet.jpg");
     await run(
       "ffmpeg",
       [
         "-y", "-loglevel", "error", "-start_number", "0", "-i", join(framesDir, "f_%03d.jpg"),
-        "-frames:v", "1", "-vf", `scale=200:-2,tile=${cols}x${rows}:padding=4:color=white`, "-q:v", "4", out,
+        "-frames:v", "1", "-vf", `scale=200:-2,tile=${cols}x${rows}:padding=4:color=0x111111`, "-q:v", "4", out,
       ],
       { allowFail: true },
     );
