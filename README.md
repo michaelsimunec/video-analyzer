@@ -1,10 +1,57 @@
 # video-digest
 
+[![Node 22.18+](https://img.shields.io/badge/node-22.18%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org)
+[![MCP server](https://img.shields.io/badge/MCP-server-6b4eff)](https://modelcontextprotocol.io)
+[![Tests: 41](https://img.shields.io/badge/tests-41%20passing-2ea44f)](#tests)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+
 An MCP server and command line tool that watches short social videos and records what happens in each one: the hook, the cuts, the text on screen, the pacing, the transcript, and a structured analysis from Gemini. Every video becomes one row in a local SQLite file, so an agent (or a person) can compare formats with data instead of guesses.
 
 ![Contact sheet made by video-digest from a 10 second launch clip](examples/launch-sheet.jpg)
 
-*The contact sheet for `examples/launch.mp4`: four frames from the hook, then the frame just after the cut to the wide shot. The footage and the launch audio are NASA's (public domain, NASA image and video library, KSC-20260213-MH-AJN01).*
+<sub>The contact sheet for <code>examples/launch.mp4</code>: four frames from the hook, then the frame just after the cut to the wide shot. The footage and the launch audio are NASA's (public domain, NASA image and video library, KSC-20260213-MH-AJN01).</sub>
+
+**[What you get](#what-you-get-for-one-video)** · **[Why it exists](#why-it-exists)** · **[How it works](#how-it-works)** · **[Setup](#setup)** · **[Use it](#use-it)** · **[What I measured](#what-i-measured)**
+
+## What you get for one video
+
+These are real values from [`examples/launch-record.json`](examples/launch-record.json), the record for the 10 second clip above.
+
+| Measure | Value | Where it comes from |
+|---|---|---|
+| Length and shape | 10 s, vertical | ffprobe |
+| Hard cuts found by ffmpeg | one, at 5.5 s | scene detection (`cut_times_s`) |
+| Overlays and text popping in | 2 overlays, 1 text pop | the grid measure in `src/logic/visual.ts` |
+| First visual change | 2.7 s | the grid measure |
+| First words, and when | "Go Falcon, Go Dragon, and Godspeed Crew 12.", at 0 s | whisper.cpp |
+| Speaking rate, dead air | 48 words a minute, 0 s | the transcript and ffmpeg's silence filter |
+| Loudness | -14.2 LUFS | ffmpeg |
+| Layout (Gemini) | `b_roll_voiceover` | the analysis schema |
+
+<details>
+<summary><b>Part of Gemini's analysis of the same clip</b></summary>
+
+```json
+{
+  "hook": {
+    "spoken": "Go Falcon, Go Dragon, and Godspeed Crew 12.",
+    "visual": "Close-up of a SpaceX rocket igniting and lifting off from the tower at night amid heavy plumes of fire and smoke.",
+    "time_to_point_s": 0
+  },
+  "structure": [
+    { "start_s": 0, "label": "hook", "description": "Close-up perspective of the rocket lifting off past the tower amidst ignition flames and launch callout audio." },
+    { "start_s": 5.3, "label": "result", "description": "Cut to a wide tracking view of the rocket climbing into the night sky with a blazing engine plume." }
+  ],
+  "weaknesses": [
+    "Ends abruptly mid-ascent after 10 seconds",
+    "Lacks speech captions for the launch control communications"
+  ]
+}
+```
+
+The full record, with every measure and the whole analysis, is in [`examples/launch-record.json`](examples/launch-record.json).
+
+</details>
 
 ## Why it exists
 
@@ -15,6 +62,16 @@ Because of this, the tool measures everything it can from the file itself (cuts,
 ## How it works
 
 For each video link or file:
+
+```mermaid
+flowchart LR
+    A[Link or file] --> B[Fetch<br/>yt-dlp]
+    B --> C[Frames<br/>ffmpeg]
+    B --> D[Transcript<br/>whisper.cpp]
+    B --> E[Measures<br/>grid, ffmpeg, Vision]
+    C & D & E --> F[Analysis<br/>Gemini]
+    F --> G[(SQLite<br/>+ record.json)]
+```
 
 1. Fetch. `yt-dlp` downloads the video at up to 720p with its views, likes, comments, caption and date (YouTube, Shorts, TikTok, X, and Instagram Reels when a cookies file is given). Local files are copied in and named by a hash of their bytes.
 2. Frames. `ffmpeg` finds scene cuts and saves frames from the hook (0 to 3 seconds), just after each cut, and on an interval, plus one contact sheet image.
@@ -48,14 +105,14 @@ examples/        a sample clip, its contact sheet and its record
 
 Requirements: Node 22.18 or newer (it runs the TypeScript directly, and uses the built-in `node:sqlite`, whose experimental warning the scripts hide with `--no-warnings`), `ffmpeg`, `yt-dlp` and `whisper-cpp`. On a Mac:
 
-```
+```bash
 brew install ffmpeg yt-dlp whisper-cpp
 npm ci
 ```
 
 Download a Whisper model into `models/` (about 570 MB), or point `WHISPER_MODEL` at one you already have:
 
-```
+```bash
 mkdir -p models
 curl -L -o models/ggml-large-v3-turbo-q5_0.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
 ```
@@ -68,27 +125,35 @@ Optional, on a Mac: `sh vision/build.sh` builds the text and face helper (needs 
 
 As an MCP server, for example in Claude Code:
 
-```
+```bash
 claude mcp add video-digest -- node --no-warnings /path/to/video-digest/src/mcp.ts
 ```
 
 The tools:
 
-- `video_digest` one to 25 links or file paths, with an optional `study` label to group a batch
-- `video_sample_creator` a creator's recent or top videos from a profile link, and optionally digests them
-- `video_query` read-only SQL over everything digested so far
-- `video_get` one full record
+| Tool | What it does |
+|---|---|
+| `video_digest` | one to 25 links or file paths, with an optional `study` label to group a batch |
+| `video_sample_creator` | a creator's recent or top videos from a profile link, and optionally digests them |
+| `video_query` | read-only SQL over everything digested so far |
+| `video_get` | one full record |
 
 From the shell:
 
-```
+```bash
 npm run digest -- digest <url|file>... [--study name] [--force] [--no-gemini] [--analyse-local]
 npm run digest -- sample <profile-url> [--count 10] [--sort recent|views] [--max-age-days 365] [--digest] [--study name]
 npm run digest -- query "select format, count(*), avg(views) from videos group by format"
 npm run digest -- show <id>
 ```
 
-To try it on the included clip with no Gemini key (the Whisper model is needed, since the clip has sound): `npm run digest -- digest examples/launch.mp4`. It writes a record like `examples/launch-record.json` (that one was made with the vision helper built and a Gemini key, with `--analyse-local`, so it includes the full analysis).
+To try it on the included clip with no Gemini key (the Whisper model is needed, since the clip has sound):
+
+```bash
+npm run digest -- digest examples/launch.mp4
+```
+
+It writes a record like `examples/launch-record.json` (that one was made with the vision helper built and a Gemini key, with `--analyse-local`, so it includes the full analysis).
 
 ## What I measured
 
@@ -99,7 +164,7 @@ To try it on the included clip with no Gemini key (the Whisper model is needed, 
 
 ## Tests
 
-```
+```bash
 npm test
 npm run typecheck
 ```
