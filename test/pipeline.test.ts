@@ -19,9 +19,9 @@ const hasFfmpeg = (() => {
 })();
 
 // Point the data folder at a temporary one before the modules read their settings.
-const work = mkdtempSync(join(tmpdir(), "video-digest-test-"));
-process.env["VIDEO_DIGEST_DATA"] = join(work, "data");
-process.env["VIDEO_DIGEST_VISION"] = join(work, "no-vision-helper");
+const work = mkdtempSync(join(tmpdir(), "video-analyzer-test-"));
+process.env["VIDEO_ANALYZER_DATA"] = join(work, "data");
+process.env["VIDEO_ANALYZER_VISION"] = join(work, "no-vision-helper");
 // An empty key (rather than none) also stops a real .env from filling one in.
 process.env["GEMINI_API_KEY"] = "";
 const { digest } = await import("../src/digest.ts");

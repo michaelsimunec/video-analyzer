@@ -1,12 +1,12 @@
 {
-  "name": "video-digest",
+  "name": "video-analyzer",
   "version": "1.0.0",
   "description": "An MCP server and CLI that watches short videos and records what happens in them: cuts, on-screen text, pacing, transcript and a structured Gemini analysis, stored in SQLite.",
   "license": "MIT",
   "author": "Michael Simunec (https://michaelsimunec.com)",
   "repository": {
     "type": "git",
-    "url": "https://github.com/michaelsimunec/video-digest.git"
+    "url": "https://github.com/michaelsimunec/video-analyzer.git"
   },
   "keywords": ["mcp", "mcp-server", "video", "gemini", "whisper", "ffmpeg", "social-media"],
   "type": "module",
@@ -16,7 +16,7 @@
   },
   "scripts": {
     "mcp": "node --no-warnings src/mcp.ts",
-    "digest": "node --no-warnings src/cli.ts",
+    "analyze": "node --no-warnings src/cli.ts",
     "test": "node --no-warnings --test --test-reporter=spec test/*.test.ts",
     "typecheck": "tsc --noEmit"
   },

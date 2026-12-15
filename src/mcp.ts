@@ -7,7 +7,7 @@ import * as db from "./db.ts";
 import { digestMany } from "./digest.ts";
 import { sampleCreator } from "./fetch.ts";
 
-const server = new McpServer({ name: "video-digest", version: "1.0.0" });
+const server = new McpServer({ name: "video-analyzer", version: "1.0.0" });
 
 const asText = (v: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(v, null, 2) }] });
 
@@ -19,7 +19,7 @@ const digestOptions = {
 };
 
 server.registerTool(
-  "video_digest",
+  "video_analyze",
   {
     description:
       "Watch one or more videos (YouTube, Shorts, TikTok, Instagram Reels, X, or a local file path) and record what happens: " +
@@ -61,7 +61,7 @@ server.registerTool(
 server.registerTool(
   "video_query",
   {
-    description: `Run a read-only SQL query (SQLite) over every video digested so far.\n${db.SCHEMA_NOTE}`,
+    description: `Run a read-only SQL query (SQLite) over every video analyzered so far.\n${db.SCHEMA_NOTE}`,
     inputSchema: { sql: z.string(), limit: z.number().int().min(1).max(1000).default(200) },
   },
   async ({ sql, limit }) => asText(db.query(sql, limit)),

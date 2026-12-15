@@ -9,7 +9,7 @@ import { createInterface } from "node:readline";
 import { after, describe, it } from "node:test";
 
 const server = spawn(process.execPath, ["--no-warnings", join(import.meta.dirname, "..", "src", "mcp.ts")], {
-  env: { ...process.env, VIDEO_DIGEST_DATA: join(mkdtempSync(join(tmpdir(), "video-digest-mcp-")), "data"), GEMINI_API_KEY: "" },
+  env: { ...process.env, VIDEO_ANALYZER_DATA: join(mkdtempSync(join(tmpdir(), "video-analyzer-mcp-")), "data"), GEMINI_API_KEY: "" },
   stdio: ["pipe", "pipe", "ignore"],
 });
 type Pending = { resolve: (msg: Record<string, any>) => void; reject: (e: Error) => void };
@@ -50,12 +50,12 @@ after(() => {
 describe("MCP server", () => {
   it("completes the handshake and lists the four tools", async () => {
     const init = await request("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } });
-    assert.equal(init["result"].serverInfo.name, "video-digest");
+    assert.equal(init["result"].serverInfo.name, "video-analyzer");
     server.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" })}\n`);
 
     const list = await request("tools/list");
     const names = list["result"].tools.map((t: { name: string }) => t.name).sort();
-    assert.deepEqual(names, ["video_digest", "video_get", "video_query", "video_sample_creator"]);
+    assert.deepEqual(names, ["video_analyze", "video_get", "video_query", "video_sample_creator"]);
   });
 
   it("answers a read-only query and refuses a write", async () => {

@@ -4,10 +4,10 @@ import * as db from "./db.ts";
 import { digestMany } from "./digest.ts";
 import { sampleCreator } from "./fetch.ts";
 
-const usage = `video-digest
+const usage = `video-analyzer
 
-  digest <url|file>... [--study name] [--force] [--no-gemini] [--analyse-local]
-  sample <profile-url> [--count 10] [--sort recent|views] [--max-age-days 365] [--digest] [--study name]
+  analyze <url|file>... [--study name] [--force] [--no-gemini] [--analyse-local]
+  sample <profile-url> [--count 10] [--sort recent|views] [--max-age-days 365] [--analyze] [--study name]
   query "<SELECT ...>"
   show <id>`;
 
@@ -23,7 +23,7 @@ const parsed = (() => {
         "analyse-local": { type: "boolean", default: false },
         count: { type: "string", default: "10" },
         sort: { type: "string", default: "recent" },
-        digest: { type: "boolean", default: false },
+        analyze: { type: "boolean", default: false },
         "max-age-days": { type: "string", default: "365" },
       },
     });
@@ -53,15 +53,15 @@ function positive(name: string, value: string): number {
 
 try {
   switch (command) {
-    case "digest":
-      if (!args.length) fail("digest needs at least one link or file");
+    case "analyze":
+      if (!args.length) fail("analyze needs at least one link or file");
       print(await digestMany(args, opts));
       break;
     case "sample": {
       if (!args[0]) fail("sample needs a profile, channel or playlist link");
       if (values.sort !== "recent" && values.sort !== "views") fail("--sort must be recent or views");
       const listed = await sampleCreator(args[0], positive("count", values.count), values.sort, positive("max-age-days", values["max-age-days"]));
-      print(values.digest ? await digestMany(listed.map((l) => l.url), opts) : listed);
+      print(values.analyze ? await digestMany(listed.map((l) => l.url), opts) : listed);
       break;
     }
     case "query":
@@ -77,6 +77,6 @@ try {
   }
 } catch (e) {
   // Expected failures (a bad query, yt-dlp refusing a link) get one line, not a stack trace.
-  console.error(`video-digest: ${(e as Error).message}`);
+  console.error(`video-analyzer: ${(e as Error).message}`);
   process.exit(1);
 }

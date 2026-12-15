@@ -13,17 +13,17 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 const env = process.env;
 
 /** Where the SQLite file and each video's folder go. */
-export const DATA_DIR = env["VIDEO_DIGEST_DATA"] ?? join(ROOT, "data");
+export const DATA_DIR = env["VIDEO_ANALYZER_DATA"] ?? join(ROOT, "data");
 export const WHISPER_MODEL = env["WHISPER_MODEL"] ?? join(ROOT, "models", "ggml-large-v3-turbo-q5_0.bin");
 export const GEMINI_MODEL = env["GEMINI_MODEL"] ?? "gemini-3.8-flash";
 /** Tried once when the main model is still busy after its retries. */
 export const GEMINI_FALLBACK_MODEL = env["GEMINI_FALLBACK_MODEL"] ?? "gemini-3.6-flash";
 /** The optional macOS helper that reads on-screen text and faces (see vision/). */
-export const VISION_HELPER = env["VIDEO_DIGEST_VISION"] ?? join(ROOT, "vision", "video-vision");
+export const VISION_HELPER = env["VIDEO_ANALYZER_VISION"] ?? join(ROOT, "vision", "video-vision");
 /** A Netscape cookies file for platforms that need a signed-in session (Instagram). */
 export const COOKIES_FILE = env["YTDLP_COOKIES_FILE"] ?? null;
 /** ffmpeg scene score (0 to 1) that counts as a cut. */
-export const SCENE_THRESHOLD = Number(env["VIDEO_DIGEST_SCENE_THRESHOLD"] ?? 0.3);
+export const SCENE_THRESHOLD = Number(env["VIDEO_ANALYZER_SCENE_THRESHOLD"] ?? 0.3);
 
 export function geminiKey(): string | null {
   return env["GEMINI_API_KEY"] || null;
@@ -67,5 +67,5 @@ export function run(cmd: string, args: string[], opts: { allowFail?: boolean } =
 
 /** Logs to stderr, so the MCP server's stdout stays clean for the protocol. */
 export function log(msg: string): void {
-  process.stderr.write(`[video-digest] ${msg}\n`);
+  process.stderr.write(`[video-analyzer] ${msg}\n`);
 }

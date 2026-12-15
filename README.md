@@ -1,4 +1,4 @@
-# video-digest
+# video-analyzer
 
 [![Node 22.18+](https://img.shields.io/badge/node-22.18%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org)
 [![MCP server](https://img.shields.io/badge/MCP-server-6b4eff)](https://modelcontextprotocol.io)
@@ -7,7 +7,7 @@
 
 An MCP server and command line tool that watches short social videos and records what happens in each one: the hook, the cuts, the text on screen, the pacing, the transcript, and a structured analysis from Gemini. Every video becomes one row in a local SQLite file, so an agent (or a person) can compare formats with data instead of guesses.
 
-![Contact sheet made by video-digest from a 10 second launch clip](examples/launch-sheet.jpg)
+![Contact sheet made by video-analyzer from a 10 second launch clip](examples/launch-sheet.jpg)
 
 <sub>The contact sheet for <code>examples/launch.mp4</code>: four frames from the hook, then the frame just after the cut to the wide shot. The footage and the launch audio are NASA's (public domain, NASA image and video library, KSC-20260213-MH-AJN01).</sub>
 
@@ -84,7 +84,7 @@ The code is split so that everything that decides something is a pure function i
 
 ```
 src/
-  mcp.ts         MCP server (stdio): video_digest, video_sample_creator, video_query, video_get
+  mcp.ts         MCP server (stdio): video_analyze, video_sample_creator, video_query, video_get
   cli.ts         the same pipeline from the shell
   digest.ts      the pipeline for one video
   fetch.ts       yt-dlp download and profile listing
@@ -126,38 +126,38 @@ Optional, on a Mac: `sh vision/build.sh` builds the text and face helper (needs 
 As an MCP server, for example in Claude Code:
 
 ```bash
-claude mcp add video-digest -- node --no-warnings /path/to/video-digest/src/mcp.ts
+claude mcp add video-analyzer -- node --no-warnings /path/to/video-analyzer/src/mcp.ts
 ```
 
 The tools:
 
 | Tool | What it does |
 |---|---|
-| `video_digest` | one to 25 links or file paths, with an optional `study` label to group a batch |
-| `video_sample_creator` | a creator's recent or top videos from a profile link, and optionally digests them |
-| `video_query` | read-only SQL over everything digested so far |
+| `video_analyze` | one to 25 links or file paths, with an optional `study` label to group a batch |
+| `video_sample_creator` | a creator's recent or top videos from a profile link, and optionally analyzes them |
+| `video_query` | read-only SQL over everything analyzed so far |
 | `video_get` | one full record |
 
 From the shell:
 
 ```bash
-npm run digest -- digest <url|file>... [--study name] [--force] [--no-gemini] [--analyse-local]
-npm run digest -- sample <profile-url> [--count 10] [--sort recent|views] [--max-age-days 365] [--digest] [--study name]
-npm run digest -- query "select format, count(*), avg(views) from videos group by format"
-npm run digest -- show <id>
+npm run analyze -- analyze <url|file>... [--study name] [--force] [--no-gemini] [--analyse-local]
+npm run analyze -- sample <profile-url> [--count 10] [--sort recent|views] [--max-age-days 365] [--analyze] [--study name]
+npm run analyze -- query "select format, count(*), avg(views) from videos group by format"
+npm run analyze -- show <id>
 ```
 
 To try it on the included clip with no Gemini key (the Whisper model is needed, since the clip has sound):
 
 ```bash
-npm run digest -- digest examples/launch.mp4
+npm run analyze -- analyze examples/launch.mp4
 ```
 
 It writes a record like `examples/launch-record.json` (that one was made with the vision helper built and a Gemini key, with `--analyse-local`, so it includes the full analysis).
 
 ## What I measured
 
-- The tool has digested 627 videos on my own machine since October 2026, 107 of them with the full Gemini analysis.
+- The tool has analyzed 627 videos on my own machine since October 2026, 107 of them with the full Gemini analysis.
 - The local steps (frames, transcript, measures and on-screen text) take about 3.6 seconds for the 10 second example clip on an Apple silicon Mac. With Gemini, a short video takes about a minute, most of it upload and processing.
 - The visual change measure was tuned by eye against ten Shorts and TikToks, and its rules are pinned by synthetic tests (a still shot finds nothing, a slide counts as an overlay, someone walking through the shot is not an edit). It reports a change up to 0.2 seconds before it happens, because its window starts on the frame before the jump.
 - It has a known weak spot, which the example clip shows: the hard cut from the close-up to the wide shot at 5.5 seconds is logged as an overlay at 5.3, not a cut. The close-up is full of moving smoke, so most of the frame is never steady before the jump, and the measure only counts cells that were. ffmpeg's scene detection does catch that cut (`cut_times_s` in the record), but the record's `cuts` column takes the visual measure's count, so it shows 0. A cut out of a busy, moving shot can be undercounted this way, and the two detectors disagreeing is the sign to look at the frames. Gemini's analysis in the same record labels it correctly, as a cut to the wide shot at 5.3 seconds.
@@ -176,7 +176,7 @@ npm run typecheck
 - Local files are never sent to Gemini unless `analyse_local` (or `--analyse-local`) is set.
 - Gemini's free tier may use what it is sent to improve Google's products, so only public videos should go to it on that tier.
 - The upload on Gemini's side is deleted after each analysis, whether it worked or not.
-- YouTube sometimes refuses downloads with a "confirm you're not a bot" check, depending on the network; the digest then fails for that video with yt-dlp's message, and the rest of the batch carries on.
+- YouTube sometimes refuses downloads with a "confirm you're not a bot" check, depending on the network; the analysis then fails for that video with yt-dlp's message, and the rest of the batch carries on.
 - Cookies, when given, are only ever sent to Instagram links. Instagram's terms do not allow automated collection, so keep any use to small research volumes.
 - The query tool opens the database read-only, so an agent can explore the data but cannot change it.
 
