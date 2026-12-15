@@ -29,23 +29,45 @@ const [command, ...args] = positionals;
 const opts = { study: values.study, force: values.force, skipGemini: values["no-gemini"], analyseLocal: values["analyse-local"] };
 const print = (v: unknown) => console.log(JSON.stringify(v, null, 2));
 
-switch (command) {
-  case "digest":
-    if (!args.length) throw new Error(usage);
-    print(await digestMany(args, opts));
-    break;
-  case "sample": {
-    const sort = values.sort === "views" ? "views" : "recent";
-    const listed = await sampleCreator(args[0] ?? "", Number(values.count), sort, Number(values["max-age-days"]));
-    print(values.digest ? await digestMany(listed.map((l) => l.url), opts) : listed);
-    break;
+/** Prints a short message and the usage, and exits, instead of a stack trace. */
+function fail(message: string): never {
+  console.error(`${message}\n\n${usage}`);
+  process.exit(1);
+}
+
+/** A whole number of at least 1 from a flag, or a clear error. */
+function positive(name: string, value: string): number {
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 1) fail(`--${name} must be a whole number of at least 1`);
+  return n;
+}
+
+try {
+  switch (command) {
+    case "digest":
+      if (!args.length) fail("digest needs at least one link or file");
+      print(await digestMany(args, opts));
+      break;
+    case "sample": {
+      if (!args[0]) fail("sample needs a profile, channel or playlist link");
+      if (values.sort !== "recent" && values.sort !== "views") fail("--sort must be recent or views");
+      const listed = await sampleCreator(args[0], positive("count", values.count), values.sort, positive("max-age-days", values["max-age-days"]));
+      print(values.digest ? await digestMany(listed.map((l) => l.url), opts) : listed);
+      break;
+    }
+    case "query":
+      if (!args.length) fail("query needs a SELECT statement");
+      print(db.query(args.join(" ")));
+      break;
+    case "show":
+      if (!args[0]) fail("show needs a video id");
+      print(db.get(args[0]) ?? `No video ${args[0]}`);
+      break;
+    default:
+      console.log(usage);
   }
-  case "query":
-    print(db.query(args.join(" ")));
-    break;
-  case "show":
-    print(db.get(args[0] ?? "") ?? `No video ${args[0]}`);
-    break;
-  default:
-    console.log(usage);
+} catch (e) {
+  // Expected failures (a bad query, yt-dlp refusing a link) get one line, not a stack trace.
+  console.error(`video-digest: ${(e as Error).message}`);
+  process.exit(1);
 }

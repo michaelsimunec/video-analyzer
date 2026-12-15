@@ -1,6 +1,6 @@
 // Getting the video: download a link with yt-dlp, or copy a local file, into the video's folder.
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, readFileSync, readdirSync } from "node:fs";
+import { copyFileSync, createReadStream, existsSync, readdirSync, renameSync } from "node:fs";
 import { basename, join } from "node:path";
 import { COOKIES_FILE, DATA_DIR, ensureDir, run } from "./config.ts";
 import { chooseSample, isHttpUrl, isInstagram, listedVideos, metaFromInfo, type ListedVideo, type SourceMeta } from "./logic/metadata.ts";
@@ -43,22 +43,40 @@ async function fetchUrl(url: string): Promise<Source> {
     if (!existsSync(videoPath)) {
       const landed = readdirSync(dir).find((f) => f.startsWith("video."));
       if (!landed) throw new Error(`yt-dlp downloaded nothing for ${url}`);
-      await run("ffmpeg", ["-y", "-loglevel", "error", "-i", join(dir, landed), "-c", "copy", videoPath]);
+      await convertTo(join(dir, landed), videoPath, ["-c", "copy"]);
     }
   }
   return { meta, info, dir, videoPath };
 }
 
+/** Runs ffmpeg into a temporary file and renames it at the end, so a crash never leaves a half-written video.mp4 that later runs would trust. */
+async function convertTo(input: string, output: string, codecArgs: string[]): Promise<void> {
+  const partial = output.replace(/\.mp4$/, ".partial.mp4");
+  await run("ffmpeg", ["-y", "-loglevel", "error", "-i", input, ...codecArgs, partial]);
+  renameSync(partial, output);
+}
+
+/** A hash of the file's bytes, read in chunks so a large video is never loaded into memory at once. */
+function hashFile(path: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const hash = createHash("sha1");
+    createReadStream(path)
+      .on("data", (chunk) => hash.update(chunk))
+      .on("error", reject)
+      .on("end", () => resolve(hash.digest("hex")));
+  });
+}
+
 async function fetchLocal(path: string): Promise<Source> {
   if (!existsSync(path)) throw new Error(`No such file: ${path}`);
   // A local file is named by a hash of its bytes, so the same file is never digested twice.
-  const hash = createHash("sha1").update(readFileSync(path)).digest("hex").slice(0, 12);
+  const hash = (await hashFile(path)).slice(0, 12);
   const id = `local_${hash}`;
   const dir = ensureDir(join(DATA_DIR, "videos", id));
   const videoPath = join(dir, "video.mp4");
   if (!existsSync(videoPath)) {
     if (path.toLowerCase().endsWith(".mp4")) copyFileSync(path, videoPath);
-    else await run("ffmpeg", ["-y", "-loglevel", "error", "-i", path, "-c:v", "libx264", "-c:a", "aac", videoPath]);
+    else await convertTo(path, videoPath, ["-c:v", "libx264", "-c:a", "aac"]);
   }
   const meta: SourceMeta = {
     id, platform: "local", url: null, creator: null, creator_handle: null, title: basename(path), caption: null,

@@ -16,7 +16,6 @@ const digestOptions = {
   study: z.string().optional().describe("Label that groups this batch for later queries, e.g. 'cooking-shorts-2026-12'."),
   force: z.boolean().optional().describe("Redo videos already in the dataset."),
   skip_gemini: z.boolean().optional().describe("Only download, frames, cuts, measures and local transcript."),
-  analyse_local: z.boolean().optional().describe("Send a local file to Gemini too; off by default so private files stay on this machine."),
 };
 
 server.registerTool(
@@ -27,7 +26,11 @@ server.registerTool(
       "metrics, cuts and visual changes per minute, a local transcript, and a Gemini analysis of hook, layout, captions, structure, proof and call to action. " +
       "Returns a short summary per video with a contact sheet image path (read it to see the frames) and a record.json path with everything. " +
       "Local files are not sent to Gemini unless analyse_local is true. Takes about a minute per short video.",
-    inputSchema: { inputs: z.array(z.string()).min(1).max(25).describe("URLs or local file paths."), ...digestOptions },
+    inputSchema: {
+      inputs: z.array(z.string()).min(1).max(25).describe("URLs or local file paths."),
+      ...digestOptions,
+      analyse_local: z.boolean().optional().describe("Send a local file to Gemini too; off by default so private files stay on this machine."),
+    },
   },
   async ({ inputs, study, force, skip_gemini, analyse_local }) =>
     asText(await digestMany(inputs, { study, force, skipGemini: skip_gemini, analyseLocal: analyse_local })),

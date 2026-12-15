@@ -30,7 +30,7 @@ export function fakeGemini(answers: (object | Error)[]): FakeGemini {
       const next = answers.shift();
       if (!next) throw new Error("fake Gemini ran out of answers");
       if (next instanceof Error) throw next;
-      return { text: JSON.stringify(next), usageMetadata: { totalTokenCount: 1234 } };
+      return { text: JSON.stringify(next) };
     },
   };
   fake.client = { files, models } as unknown as GeminiClient;

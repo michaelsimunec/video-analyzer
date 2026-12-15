@@ -10,7 +10,7 @@ An MCP server and command line tool that watches short social videos and records
 
 This was built to support research on which short video formats work in a niche. When done manually, that means watching dozens of videos and writing notes that cannot be counted or compared later. Asking a model to "watch this video" on its own was not reliable either, since it would guess at timings and miss edits.
 
-Because of this, the tool measures everything it can from the file itself (cuts, overlays, text, silence, loudness, faces) and only then asks the model to label the video, with the measured timeline given to it as the record to label against. From there, every result goes into one table that can be queried with plain SQL.
+Because of this, the tool measures everything it can from the file itself (cuts, overlays, text, silence, loudness, faces) and only then asks the model to label the video, with the measured timeline given to it as the record to label against. Every result then goes into one table that can be queried with plain SQL.
 
 ## How it works
 
@@ -46,7 +46,7 @@ examples/        a sample clip, its contact sheet and its record
 
 ## Setup
 
-Requirements: Node 22.18 or newer, `ffmpeg`, `yt-dlp` and `whisper-cpp`. On a Mac:
+Requirements: Node 22.18 or newer (it runs the TypeScript directly, and uses the built-in `node:sqlite`, whose experimental warning the scripts hide with `--no-warnings`), `ffmpeg`, `yt-dlp` and `whisper-cpp`. On a Mac:
 
 ```
 brew install ffmpeg yt-dlp whisper-cpp
@@ -55,7 +55,7 @@ npm ci
 
 Download a Whisper model into `models/` (the default is `ggml-large-v3-turbo-q5_0.bin` from the whisper.cpp models on Hugging Face), or point `WHISPER_MODEL` at one you already have.
 
-Copy `.env.example` to `.env` and add a Gemini API key. Without a key, everything except the analysis still runs.
+Copy `.env.example` to `.env` and add a Gemini API key. Without a key, everything except the analysis still runs (the Whisper model is still needed for videos with sound).
 
 Optional, on a Mac: `sh vision/build.sh` builds the text and face helper (needs the Xcode command line tools). Without it, the vision measures are left empty.
 
@@ -99,7 +99,7 @@ npm test
 npm run typecheck
 ```
 
-37 tests, using Node's built-in test runner. They cover the pure logic, Gemini's retries and fallback with a fake client (no key, no network), and one full run on a video that `ffmpeg` generates during the test (skipped if `ffmpeg` is missing).
+38 tests, using Node's built-in test runner. They cover the pure logic, Gemini's retries and fallback with a fake client (no key, no network), and one full run on a video that `ffmpeg` generates during the test (skipped if `ffmpeg` is missing).
 
 ## Notes
 

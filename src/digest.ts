@@ -107,11 +107,11 @@ export async function digest(input: string, opts: DigestOptions = {}): Promise<D
       sound: src.info ? soundOf(src.info) : { name: null, original: null },
     });
 
-    // Keep an earlier analysis unless redoing; otherwise ask Gemini when allowed.
-    let analysis: Analysis | null = existing?.analysis && !opts.force ? (JSON.parse(String(existing.analysis)) as Analysis) : null;
-    let model = analysis ? ((existing?.model as string | null) ?? null) : null;
+    // Reaching here means there is no analysis to keep (or force is set), so ask Gemini when allowed.
+    let analysis: Analysis | null = null;
+    let model: string | null = null;
     let error: string | null = null;
-    if (wantGemini && !analysis) {
+    if (wantGemini) {
       log(`${id}: Gemini`);
       try {
         const context = `${analysisContext(src.meta)}\n\n${measuredContext(durationS, measures, segments)}`;
@@ -160,16 +160,20 @@ export async function digest(input: string, opts: DigestOptions = {}): Promise<D
   }
 }
 
-/** Digests a batch two at a time, which keeps Whisper and Gemini's rate limits comfortable. */
+/**
+ * Digests a batch two at a time, which keeps Whisper and Gemini's rate limits comfortable.
+ * Repeated inputs are digested once, so two workers never write into the same video folder.
+ */
 export async function digestMany(inputs: string[], opts: DigestOptions = {}, concurrency = 2): Promise<DigestSummary[]> {
-  const results: DigestSummary[] = new Array(inputs.length);
+  const unique = [...new Set(inputs)];
+  const results = new Map<string, DigestSummary>();
   let next = 0;
   const worker = async () => {
-    while (next < inputs.length) {
-      const i = next++;
-      results[i] = await digest(inputs[i]!, opts);
+    while (next < unique.length) {
+      const input = unique[next++]!;
+      results.set(input, await digest(input, opts));
     }
   };
-  await Promise.all(Array.from({ length: Math.min(concurrency, inputs.length) }, worker));
-  return results;
+  await Promise.all(Array.from({ length: Math.min(concurrency, unique.length) }, worker));
+  return unique.map((input) => results.get(input)!);
 }

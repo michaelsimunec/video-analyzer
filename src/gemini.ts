@@ -6,7 +6,6 @@ import { ANALYSIS_PROMPT, ANALYSIS_SCHEMA, type Analysis } from "./logic/analysi
 export interface GeminiResult {
   analysis: Analysis;
   model: string;
-  tokens: number | null;
 }
 
 /** The slice of the Gemini client this file uses, so tests can pass a fake one. */
@@ -70,7 +69,7 @@ async function analyseWith(client: GeminiClient, model: string, videoPath: strin
       opts.retryDelays,
     );
     if (!response.text) throw new Error("Gemini returned no text");
-    return { analysis: JSON.parse(response.text) as Analysis, model, tokens: response.usageMetadata?.totalTokenCount ?? null };
+    return { analysis: JSON.parse(response.text) as Analysis, model };
   } finally {
     await client.files.delete({ name: file.name! }).catch((e: Error) => log(`could not delete the Gemini upload: ${e.message}`));
   }

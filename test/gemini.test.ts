@@ -29,7 +29,6 @@ describe("analyseVideo", () => {
     const fake = fakeGemini([{ summary: "A one pan dinner in three steps." }]);
     const r = await analyseVideo("video.mp4", "Title: Dinner", opts(fake.client));
     assert.equal(r.analysis.summary, "A one pan dinner in three steps.");
-    assert.equal(r.tokens, 1234);
     assert.match(fake.prompts[0]!, /Context from the post:\nTitle: Dinner/);
     assert.equal(fake.deleted, fake.uploads);
   });

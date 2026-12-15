@@ -2,5 +2,8 @@ node_modules/
 data/
 models/
 .env
+.env.*
+!.env.example
+*.log
 vision/video-vision
 .DS_Store

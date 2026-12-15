@@ -22,7 +22,8 @@ const hasFfmpeg = (() => {
 const work = mkdtempSync(join(tmpdir(), "video-digest-test-"));
 process.env["VIDEO_DIGEST_DATA"] = join(work, "data");
 process.env["VIDEO_DIGEST_VISION"] = join(work, "no-vision-helper");
-delete process.env["GEMINI_API_KEY"];
+// An empty key (rather than none) also stops a real .env from filling one in.
+process.env["GEMINI_API_KEY"] = "";
 const { digest } = await import("../src/digest.ts");
 const db = await import("../src/db.ts");
 
@@ -85,5 +86,16 @@ describe("digest, end to end", { skip: !hasFfmpeg && "ffmpeg not installed" }, (
     const r = await digest(join(work, "missing.mp4"));
     assert.equal(r.ok, false);
     assert.match(r.error!, /No such file/);
+  });
+});
+
+describe("digestMany", { skip: !hasFfmpeg && "ffmpeg not installed" }, () => {
+  it("digests a repeated input once and answers in the order asked", async () => {
+    const { digestMany } = await import("../src/digest.ts");
+    const missing = join(work, "also-missing.mp4");
+    const r = await digestMany([clip, missing, clip]);
+    assert.deepEqual(r.map((x) => x.input), [clip, missing]);
+    assert.equal(r[0]!.ok, true);
+    assert.equal(r[1]!.ok, false);
   });
 });

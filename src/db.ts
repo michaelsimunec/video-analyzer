@@ -6,6 +6,7 @@ import { RECORD_COLUMNS, type VideoRecord } from "./logic/record.ts";
 
 const dbPath = () => join(ensureDir(DATA_DIR), "videos.db");
 
+// One shared connection for writes and lookups; query() opens its own read-only one each time.
 let db: DatabaseSync | null = null;
 
 /** Opens the database on first use and creates the tables if they are missing. */
@@ -52,7 +53,13 @@ export function query(sql: string, limit = 200): Record<string, unknown>[] {
   open(); // make sure the tables exist before reading
   const ro = new DatabaseSync(dbPath(), { readOnly: true });
   try {
-    return (ro.prepare(sql).all() as Record<string, unknown>[]).slice(0, limit);
+    // Stop reading at the limit, so a broad query never loads the whole table.
+    const rows: Record<string, unknown>[] = [];
+    for (const row of ro.prepare(sql).iterate()) {
+      if (rows.length >= limit) break;
+      rows.push(row as Record<string, unknown>);
+    }
+    return rows;
   } finally {
     ro.close();
   }

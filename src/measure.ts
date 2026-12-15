@@ -17,18 +17,31 @@ export interface Readings {
   vision: VisionFrame[] | null;
 }
 
-/** The video as raw greyscale frames at VISUAL_W x VISUAL_H, straight from ffmpeg's stdout. */
-function greyStream(videoPath: string, fps: number): Promise<Uint8Array> {
-  return new Promise((resolve, reject) => {
+/**
+ * The video as raw greyscale frames at VISUAL_W x VISUAL_H, streamed from ffmpeg's stdout (too
+ * much data for run()'s string buffers). A failed read gives null, and the record leaves the
+ * visual measures empty rather than reporting a truncated video as having no edits.
+ */
+function greyStream(videoPath: string, fps: number): Promise<Uint8Array | null> {
+  return new Promise((resolve) => {
     const ff = spawn("ffmpeg", [
       "-v", "error", "-i", videoPath,
       "-vf", `fps=${fps},scale=${VISUAL_W}:${VISUAL_H}:flags=area,format=gray`,
       "-f", "rawvideo", "-",
     ]);
     const chunks: Buffer[] = [];
+    let stderr = "";
     ff.stdout.on("data", (d: Buffer) => chunks.push(d));
-    ff.on("error", reject);
-    ff.on("close", () => resolve(new Uint8Array(Buffer.concat(chunks))));
+    ff.stderr.on("data", (d) => (stderr += d));
+    ff.on("error", (e) => {
+      log(`could not read the visual stream: ${e.message}`);
+      resolve(null);
+    });
+    ff.on("close", (code) => {
+      if (code === 0) return resolve(new Uint8Array(Buffer.concat(chunks)));
+      log(`could not read the visual stream: ffmpeg exited ${code}: ${stderr.trim().split("\n").pop() ?? ""}`);
+      resolve(null);
+    });
   });
 }
 
@@ -70,7 +83,7 @@ export async function collectReadings(videoPath: string, durationS: number, hasA
   ]);
 
   return {
-    visual: grey.length ? visualChanges(grey, fps) : null,
+    visual: grey?.length ? visualChanges(grey, fps) : null,
     silenceText: silence ? silence.stderr.split("\n").filter((l) => l.includes("silence_")).join("\n") : null,
     // ebur128 prints a running log; the integrated loudness is the last "I:" line.
     loudnessText: loudness ? (loudness.stderr.split("\n").filter((l) => /^\s+I:/.test(l)).pop() ?? "") : null,
