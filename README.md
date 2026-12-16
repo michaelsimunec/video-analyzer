@@ -1,8 +1,7 @@
 # video-analyzer
 
-[![Node 22.18+](https://img.shields.io/badge/node-22.18%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org)
+[![tests](https://github.com/michaelsimunec/video-analyzer/actions/workflows/tests.yml/badge.svg)](https://github.com/michaelsimunec/video-analyzer/actions/workflows/tests.yml) [![Node 22.18+](https://img.shields.io/badge/node-22.18%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org)
 [![MCP server](https://img.shields.io/badge/MCP-server-6b4eff)](https://modelcontextprotocol.io)
-[![Tests: 41](https://img.shields.io/badge/tests-41%20passing-2ea44f)](#tests)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 An MCP server and command line tool that watches short social videos and records what happens in each one: the hook, the cuts, the text on screen, the pacing, the transcript, and a structured analysis from Gemini. Every video becomes one row in a local SQLite file, so an agent (or a person) can compare formats with data instead of guesses.
