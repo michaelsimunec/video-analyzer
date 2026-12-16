@@ -64,13 +64,23 @@ Because of this, the tool measures everything it can from the file itself (cuts,
 For each video link or file:
 
 ```mermaid
+---
+config:
+  flowchart:
+    wrappingWidth: 180
+---
 flowchart LR
-    A[Link or file] --> B[Fetch<br/>yt-dlp]
-    B --> C[Frames<br/>ffmpeg]
-    B --> D[Transcript<br/>whisper.cpp]
-    B --> E[Measures<br/>grid, ffmpeg, Vision]
-    C & D & E --> F[Analysis<br/>Gemini]
-    F --> G[(SQLite<br/>+ record.json)]
+    A(["Link or file"]) ==> B["Fetch: yt-dlp"]
+    B ==> C["Frames: ffmpeg"]
+    B ==> D["Transcript: whisper.cpp"]
+    B ==> E["Measures: grid, ffmpeg, Vision"]
+    C & D & E ==> F{{"Analysis: Gemini"}}
+    F ==> G[("SQLite + record.json")]
+
+    classDef key stroke:#0969da,stroke-width:3px
+    classDef out fill:#1a7f37,stroke:#1a7f37,color:#ffffff
+    class F key
+    class G out
 ```
 
 1. Fetch. `yt-dlp` downloads the video at up to 720p with its views, likes, comments, caption and date (YouTube, Shorts, TikTok, X, and Instagram Reels when a cookies file is given). Local files are copied in and named by a hash of their bytes.
